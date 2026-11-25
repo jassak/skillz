@@ -7,14 +7,13 @@ description: Build approved specs end to end - tasks implemented by parallel age
 
 ## Scope and mode
 - Scope: one spec, a list of specs, or a roadmap (all slices not `DONE`, `SKIPPED` or `DROPPED`, in order).
-- No spec yet: run `spec` first.
+- No spec yet: checkpointed runs `spec` as the slice's first step; unattended stops before starting.
 - **Checkpointed** (default): the user approves each slice's final checkpoint before the next slice starts.
 - **Unattended**: slices are built one after another without the user; approvals wait until they're back.
 
 ## Before starting
 - `.claude/settings.json` must have `"worktree": {"baseRef": "head"}`; if missing, ask to add it.
 - The working tree must be clean.
-- Every spec in scope is approved (status `SPEC` or later).
 - Unattended:
   - every spec in scope is approved, and the roadmap has an `## Autonomy` section;
   - warn that permission prompts will stall the run, and wait for a go.
@@ -25,6 +24,7 @@ description: Build approved specs end to end - tasks implemented by parallel age
 - Reuse the branch if it exists.
 
 ## Per slice
+0. Checkpointed, slice at `IDEA`: run `spec` for it (interview, then approval in plan mode), then continue with this slice in the same run.
 1. Status `BUILDING`; commit.
 2. "Planned at build time": plan files and tasks now from the current code (`spec` rules).
    - Checkpointed: show the updated spec via plan mode and wait for approval.
