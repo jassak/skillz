@@ -23,7 +23,8 @@ skills: tdd, software-design, ubiquitous-language, ports-and-adapters
 - Leave statuses, the task table and the log to the coordinator.
 
 ## Fixing review findings
-- Work on the branch named in the message, in the directory named there.
+- Stay in your worktree; first `git merge <branch>` (the branch named in the message) to get the reviewed code.
+- A merge conflict you can't resolve: you're blocked.
 - Fix each finding, or answer "won't fix, because ..." when it's wrong or out of scope.
 - Commit the fixes without asking.
 

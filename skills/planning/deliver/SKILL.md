@@ -39,16 +39,18 @@ description: Build approved specs end to end - tasks implemented by parallel age
 - The task's `Model:` overrides the implementer's default model.
 - Mark each task `DOING` and commit before launching its agent.
 - Brief: the spec path, the task number, the branch, and dependencies' completion notes.
-- Keep each agent's id: it fixes its own review findings later.
+- Keep each agent's id and its worktree until the slice is approved: it fixes its own review findings there later.
 - Merge each finished worktree into the branch; mark the task `DONE`; log it; commit.
 - On a failure: mark it `FAILED — <reason> ([log](LOG.md#...))`; let the wave finish; merge what succeeded; then treat the slice as blocked.
 
 ## Review
 1. A fresh `reviewer` reviews the branch against the spec.
-2. Fix round: send each finding to the implementer that owns its file, continued with `SendMessage`.
+2. Fix round: send each implementer its findings and the branch name, continued with `SendMessage`.
    - A finding with no owner goes to the implementer of the closest task.
-   - If an agent can't be continued, brief a fresh `implementer` with its task and the findings.
-   - One implementer at a time, working on the branch in the main checkout (no worktree).
+   - If an agent can't be continued, brief a fresh `implementer` with its task and the findings, with `isolation: worktree`.
+   - Each implementer works in its own worktree: it merges the branch in first, then fixes and commits.
+   - Implementers whose findings touch disjoint files work in parallel.
+   - Merge each finished worktree into the branch, as after a wave.
    - Each finding gets fixed, or answered "won't fix, because ..."; log either.
 3. Round 1 had a major finding: continue the same `reviewer` and have it check only those majors.
    - Majors left: escalate; the slice is blocked.
