@@ -8,8 +8,8 @@ waiting for the user: append "· needs you: <what> ([label](link))". -->
 - **In:** <!-- what this spec builds -->
 - **Out:** <!-- what it deliberately leaves out -->
 
-## Decisions
-<!-- From the interview: **Q:** question — **A:** answer and why. Mark *(assumed)* where Claude decided. -->
+## New terms
+<!-- Glossary entries added for this spec (**Term**: description), or "None". -->
 
 ## Files by layer
 <!-- One ### per layer with its path; bullets per file: "new" if created; types, signatures, behavior, rules.
@@ -17,9 +17,6 @@ Or "Planned at build time." -->
 
 ## Acceptance criteria
 <!-- Observable, checkable outcomes, one bullet each. -->
-
-## New terms
-<!-- Glossary entries added for this spec (**Term**: description), or "None". -->
 
 ## Tasks
 <!-- Status: TODO → DOING → DONE, or FAILED — <reason> ([log](LOG.md#...)).
@@ -38,3 +35,6 @@ Or "Planned at build time." -->
 - **Out of scope:** <!-- what the implementer must not do -->
 - **Done when:** <!-- the tests to write, and the project's checks clean -->
 - **Model:** <!-- only if not the default: opus -->
+
+## Decisions
+<!-- From the interview: **Q:** question — **A:** answer and why. Mark *(assumed)* where Claude decided. -->

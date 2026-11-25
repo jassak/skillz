@@ -8,7 +8,7 @@ description: Write one spec - a roadmap slice or a one-off small feature or fix 
 ## Flow
 1. Run `interview` with target "spec", seeded with the slice's open questions from the roadmap.
 2. If it holds more than one capability or looks like more than ~5 tasks, propose a split (in the roadmap, if any) and go on with the first part.
-3. Draft `SPEC.md` from `templates/spec.md`: decisions from the interview, then files and tasks. A one-off is drafted with `Status: SPEC` already.
+3. Draft `SPEC.md` from `templates/spec.md`, keeping its section order; the interview's decisions go last. A one-off is drafted with `Status: SPEC` already.
 4. Show it for approval (below).
 5. On approval:
    - move the plan file into the spec folder (below);
