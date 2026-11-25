@@ -63,6 +63,9 @@ discuss ──► roadmap ──► spec ──► deliver ──► final check
   reviews, the same implementers fix. A narrow second review runs only after
   a major finding.
 
+For when to use which, with examples, see the
+[use cases](skills/planning/README.md).
+
 Roadmaps, specs and final checkpoints are shown for approval through plan mode,
 so they render in the chat (also on mobile).
 
