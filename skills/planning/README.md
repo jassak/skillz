@@ -74,7 +74,8 @@ Several capabilities that build on each other ("recipe photos": add, view, crop)
 - Type: `/deliver`
 - It takes the next slice whose dependencies are done, writes its spec with you
   (as in case 4), builds it, and shows the final checkpoint.
-- Approve, then `/deliver` again for the next slice. Slices stack on one
+- Approve: the slice is merged and the run stops. Then `/clear` and `/deliver`
+  for the next slice, so each slice starts with a fresh context. Slices stack on one
   `milestone/<name>` branch; each is merged when you approve it.
 
 ## 6. Work done while you're away

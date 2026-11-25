@@ -30,7 +30,7 @@ description: Build approved specs end to end - tasks implemented by parallel age
    - Checkpointed: show the updated spec via plan mode and wait for approval.
    - Unattended: write and commit it without asking.
 3. Waves, review, final checkpoint (below).
-4. Checkpointed: wait for approval before the next slice.
+4. Checkpointed: the run ends after the slice's approval; the next slice starts in a fresh `/deliver`.
 5. Unattended: go on with the next slice; a slice whose final checkpoint is written counts as done for dependencies.
 
 ## Waves
@@ -61,7 +61,7 @@ description: Build approved specs end to end - tasks implemented by parallel age
   - what was built, in a few bullets;
   - anything that needs a look: deviations, assumptions, won't-fix findings, unfixed minors;
   - a link to the full checkpoint in `LOG.md`.
-- End by asking the user to approve, or say what to change; then wait.
+- End by saying what approval does, never offering to start the next slice: "Approve and I'll merge into `<default>`, push and clean up. Or tell me what to change." Then wait.
 - Unattended: give the summaries when the run is over, one slice at a time, in order.
 
 ## On approval
@@ -70,7 +70,9 @@ description: Build approved specs end to end - tasks implemented by parallel age
 3. If there's a remote: push the default branch. Never force; if rejected, stop and tell the user.
 4. Delete the tag.
 5. When every slice on the branch is merged: delete its worktrees, and the branch locally and on the remote.
-6. Otherwise merge the default branch back into the milestone branch and go on.
+6. Otherwise merge the default branch back into the milestone branch.
+7. Checkpointed: stop. End with "Merged. Next slice: `<next>`. Run `/clear`, then `/deliver`." (or "Milestone done.").
+8. Unattended: give the next slice's summary.
 
 ## On remarks or rejection
 - Fixes go to the owning implementers, as in the fix round; then update the checkpoint in `LOG.md` and give a new summary in chat.
