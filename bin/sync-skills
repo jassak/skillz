@@ -92,6 +92,11 @@ entry_of() {
   esac
 }
 
+# Files the project's git tracks at or under a path (empty outside a repo).
+tracked() {
+  git -C "$PROJECT" ls-files -- "$1" 2>/dev/null | head -1
+}
+
 # Remove links into this repo that are no longer wanted (or are dangling).
 for link in "$SKILL_LINKS"/* "$AGENT_LINKS"/*; do
   [ -L "$link" ] || continue
@@ -116,6 +121,10 @@ for entry in $WANTED; do
   fi
   if [ -e "$link" ] || [ -L "$link" ]; then
     echo "warning: $link already exists and isn't a link to $entry, skipping" >&2
+    continue
+  fi
+  if [ -n "$(tracked "$link")" ]; then
+    echo "warning: $link is tracked in the project's git; remove the old copy first (git rm -r --cached), skipping" >&2
     continue
   fi
   ln -s "$src" "$link"
