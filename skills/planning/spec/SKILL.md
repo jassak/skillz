@@ -8,19 +8,20 @@ description: Write one spec - a roadmap slice or a one-off small feature or fix 
 ## Flow
 1. Run `interview` with target "spec", seeded with the slice's open questions from the roadmap.
 2. If it holds more than one capability or looks like more than ~5 tasks, propose a split (in the roadmap, if any) and go on with the first part.
-3. Draft `SPEC.md` from `templates/spec.md`: decisions from the interview, then files and tasks.
+3. Draft `SPEC.md` from `templates/spec.md`: decisions from the interview, then files and tasks. A one-off is drafted with `Status: SPEC` already.
 4. Show it for approval (below).
 5. On approval:
-   - write `SPEC.md` into the spec folder;
+   - move the plan file into the spec folder (below);
    - add its new terms to `GLOSSARY.md` (`ubiquitous-language`);
-   - slice: set its roadmap row to `SPEC` with a link to `SPEC.md`; one-off: `Status: SPEC` in its header;
+   - slice: set its roadmap row to `SPEC` with a link to `SPEC.md`;
    - commit.
 
 ## Approval via plan mode
 - Enter plan mode; skip its explore and plan phases: the thinking is done.
 - Write the full spec to the plan file, then call `ExitPlanMode`.
 - Rejected with remarks: revise the plan file and call `ExitPlanMode` again.
-- Approved: write the approved text, including the user's edits, to the spec folder.
+- Approved: the plan file holds the final text, the user's edits included. Move it; never rewrite it:
+  `mkdir -p <spec folder> && mv <plan file> <spec folder>/SPEC.md`
 
 ## Content
 - Decisions as Q&A; *(assumed)* where Claude decided.

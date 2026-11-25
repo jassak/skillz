@@ -57,7 +57,10 @@ description: Build approved specs end to end - tasks implemented by parallel age
 ## Final checkpoint
 - Write `## Final checkpoint` in `LOG.md` (`templates/log.md`), commit, and tag that commit `end/<spec folder>`.
 - Status: `BUILDING · needs you: approve final checkpoint ([log](<path to LOG.md>#final-checkpoint))`; commit.
-- Show it via plan mode: write the checkpoint to the plan file, call `ExitPlanMode`.
+- Show it via plan mode: copy the section, don't rewrite it:
+  `sed -n '/^## Final checkpoint/,$p' <LOG.md> > <plan file>`, then call `ExitPlanMode`.
+  Only if plan mode blocks the command, write the section to the plan file.
+- Approved: delete the plan file; `LOG.md` already holds the checkpoint.
 - Unattended: show the checkpoints when the run is over, one slice at a time, in order.
 
 ## On approval

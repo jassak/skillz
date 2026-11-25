@@ -9,7 +9,7 @@ description: Turn an idea into a milestone roadmap of small slices, each sized f
 1. If the idea is still vague, `discuss` first; the user leads.
 2. Run `interview` with target "roadmap": goal, done-when, slices, order, out of scope.
 3. Show the roadmap for approval (below), drafted from `templates/roadmap.md`.
-4. On approval, write `tickets/roadmaps/<stamp>-<milestone>.md` and commit it.
+4. On approval, move the plan file to `tickets/roadmaps/<stamp>-<milestone>.md` (below) and commit it.
 5. Build the next slice with `spec` and then `deliver`.
 
 ## Slices
@@ -23,13 +23,21 @@ description: Turn an idea into a milestone roadmap of small slices, each sized f
 - Run `interview` with target "several slices": every slice's decisions, behavior and acceptance criteria, up front.
 - Ask for the `## Autonomy` section too: what Claude may decide, what stops the run, what happens on a blocked slice.
 - In the same approval, show the roadmap and one spec per slice from the `spec` template, with "Files by layer" and "Tasks" reading "Planned at build time".
-- On approval, write the roadmap and all specs (`spec` conventions), mark every slice `SPEC` with its link, and commit.
+- Draft every slice as `SPEC` with its link already, so nothing needs editing after approval.
+- On approval, split the plan file into the roadmap and the specs (below), and commit.
 
 ## Approval via plan mode
 - Enter plan mode; skip its explore and plan phases: the thinking is done.
 - Write the full document(s) to the plan file, then call `ExitPlanMode`.
 - Rejected with remarks: revise the plan file and call `ExitPlanMode` again.
-- Approved: write the approved text, including the user's edits, to `tickets/`.
+- Approved: the plan file holds the final text, the user's edits included. Move it; never rewrite it:
+  - one document: `mkdir -p tickets/roadmaps && mv <plan file> tickets/roadmaps/<stamp>-<milestone>.md`
+  - several documents: start each one in the plan file with a line `<!-- file: <path from the repo root> -->`, then split:
+    ```sh
+    P=<plan file>
+    grep '^<!-- file: ' "$P" | awk '{print $3}' | xargs -n1 dirname | xargs mkdir -p
+    awk '/^<!-- file: .* -->$/ { f = $3; next } f { print > f }' "$P" && rm "$P"
+    ```
 
 ## Upkeep
 - Re-read the file before relying on it: the user may have edited it.
