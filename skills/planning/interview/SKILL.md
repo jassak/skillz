@@ -19,7 +19,7 @@ description: Interview the user until every decision about a plan is settled, at
 ## Rounds
 - Ask the whole frontier in one round with `AskUserQuestion`, then wait for the answers.
 - One question per tab; at most 4 per call, so split a larger frontier over consecutive calls, most fundamental first.
-- Options: 2–3 concrete ones, your recommendation first, labelled "(Recommended)", then **"Let Claude decide"**.
+- Options: 2–4 concrete ones, your recommendation first, labelled "(Recommended)".
 - Each question stands alone: context and trade-offs go in the question and option descriptions, not in chat.
 - After each round, recompute the frontier and ask the next.
 
@@ -27,7 +27,7 @@ description: Interview the user until every decision about a plan is settled, at
 - Don't ask what you can find out: send a sub-agent for facts from the code, files or tools.
 - Don't block on it: only questions downstream of a running lookup wait.
 - Don't ask decisions that are cheap to reverse and have an obvious default; decide them.
-- Decisions you take, and those the user hands you with "Let Claude decide", are marked *(assumed)*.
+- Decisions you take without asking are marked *(assumed)*.
 - Ask what is costly to reverse, or a matter of the user's taste or priorities.
 
 ## Ending

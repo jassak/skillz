@@ -54,8 +54,8 @@ discuss ──► roadmap ──► spec ──► deliver ──► final check
 ```
 
 - `discuss`: you lead and ask; Claude researches, proposes and pushes back.
-- `interview`: Claude asks until every decision is settled, at any level. Every
-  question offers "Let Claude decide"; those decisions are marked *(assumed)*.
+- `interview`: Claude asks until every decision is settled, at any level. It
+  skips cheap decisions with an obvious default; those are marked *(assumed)*.
 - `roadmap`: a milestone split into slices.
 - `spec`: one slice, or a one-off small idea, with tasks.
 - `deliver`: builds one spec, several, or a whole roadmap, checkpointed or
