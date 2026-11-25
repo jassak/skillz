@@ -55,12 +55,13 @@ One capability, a few commits, worth agreeing on before it's built.
   there, then approve; it's moved to `tickets/specs/<stamp>--<name>/SPEC.md`.
 - Type: `/deliver`
 - Agents build the tasks in parallel, a reviewer checks the branch, the same
-  agents fix the findings. You get the **final checkpoint** in the plan-mode
-  view: what was done, review results, assumptions, evidence per acceptance
-  criterion, and steps to try it.
-- Approve: it's merged into the default branch, pushed if there's a remote,
-  and branches and worktrees are cleaned up. Or give remarks: they're fixed and
-  the checkpoint is shown again.
+  agents fix the findings. You get a **short summary in chat**: what was built,
+  and anything worth a look (deviations, assumptions, findings not fixed). The
+  full final checkpoint, with evidence per acceptance criterion and steps to
+  try it, is in the spec's `LOG.md`.
+- Reply to approve: it's merged into the default branch, pushed if there's a
+  remote, and branches and worktrees are cleaned up. Or say what to change:
+  it's fixed and you get a new summary.
 
 ## 5. A milestone, built slice by slice
 
@@ -88,11 +89,11 @@ You'll be away for hours and want the agents to finish a milestone meanwhile.
   are planned later, when each slice starts, from the code as it is then.
 - Type: `/deliver the whole roadmap, unattended`
 - Make sure permission prompts won't stall it (Claude warns you).
-- Slices are built one after another. When you're back, the final checkpoints
-  are shown one slice at a time, in order. Approving merges that slice;
+- Slices are built one after another. When you're back, you get each slice's
+  summary in chat, one at a time, in order. Approving merges that slice;
   rejecting one holds the ones after it until it's fixed.
-- Decisions Claude took on its own are marked *(assumed)* and listed in each
-  checkpoint, so you review them in one place.
+- Decisions Claude took on its own are marked *(assumed)*; the summary points
+  them out and the checkpoint in `LOG.md` lists them all.
 
 ## 7. Building a spec you wrote or edited yourself
 
@@ -113,9 +114,10 @@ Work done outside the workflow, or a branch from someone else.
 
 ## 9. Approving from your phone
 
-Through Remote Control, roadmaps, specs and final checkpoints render in the
-chat, because they're shown in the plan-mode view. Read, approve or reply with
-remarks from the phone. Only the board needs a desktop browser.
+Through Remote Control, roadmaps and specs render in the chat, because they're
+shown in the plan-mode view; build summaries are plain chat messages. Read,
+approve or reply with remarks from the phone. Only the board needs a desktop
+browser.
 
 ## 10. Watching progress
 

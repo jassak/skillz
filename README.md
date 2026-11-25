@@ -66,7 +66,7 @@ discuss ──► roadmap ──► spec ──► deliver ──► final check
 For when to use which, with examples, see the
 [use cases](skills/planning/README.md).
 
-Roadmaps, specs and final checkpoints are shown for approval through plan mode,
+Roadmaps and specs are shown for approval through plan mode,
 so they render in the chat (also on mobile).
 
 Tickets in a project:
