@@ -113,7 +113,7 @@
 <script>
 // ---- pure parsing (also run under node for a sanity check) ----
 const COLUMNS = [
-  { name: 'Backlog', words: ['IDEA', 'TODO'] },
+  { name: 'To Do', words: ['IDEA', 'TODO'] },
   { name: 'In progress', words: ['SPEC', 'BUILDING', 'DOING'] },
   { name: 'Needs you', words: ['FAILED'] },
   { name: 'Done', words: ['DONE', 'SKIPPED'] },
@@ -310,6 +310,8 @@ function buildModel(files) {
     lane.cards.forEach(c => {
       c.col = c.needsYou ? NEEDS_COL : columnOf(c.status);
       c.known = COLUMNS.some(k => k.words.includes(c.status));
+      // Shown label: every card in To Do reads TODO, every card in In progress reads DOING.
+      c.label = !c.known ? c.status : c.col === 0 ? 'TODO' : c.col === 1 ? 'DOING' : c.status;
     });
     lane.finished = lane.cards.length > 0 && lane.cards.every(c => c.col === DONE_COL);
     lane.active = lane.cards.some(c => c.col !== DONE_COL);
@@ -488,7 +490,7 @@ if (typeof document !== 'undefined') (function () {
     c.append(kind, el('div', 'title', card.title));
     if (card.note) c.append(el('div', 'note', card.note));
     const meta = el('div', 'meta');
-    meta.append(el('span', card.known ? 'badge ' + card.status : 'badge', card.status));
+    meta.append(el('span', card.known ? 'badge ' + card.label : 'badge', card.label));
     if (card.tag) meta.append(el('span', 'tag', card.tag));
     c.append(meta);
     c.onclick = () => {
