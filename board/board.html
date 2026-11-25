@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket board</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --text: #1d2330; --muted: #6b7385; --border: #d9dde5;
+    --lane: #eceff4; --shadow: 0 1px 3px rgba(0,0,0,.12); --link: #1a5fb4; --badge-text: #fff;
+    --idea: #6b7385; --todo: #6b7385; --spec: #8250df; --doing: #bf6a02; --building: #bf6a02;
+    --check: #b08800; --failed: #cf222e; --done: #1a7f37; --unknown: #6b7385;
+    --skipped: #aceebb; --skipped-text: #0f5323; --kind-slice: #1a5fb4; --kind-task: #e66100;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171d; --panel: #1f242d; --text: #e4e7ee; --muted: #98a1b3; --border: #343b49;
+      --lane: #191d25; --shadow: 0 1px 3px rgba(0,0,0,.5); --link: #79b8ff; --badge-text: #10131a;
+      --idea: #98a1b3; --todo: #98a1b3; --spec: #b392f0; --doing: #f0a040; --building: #f0a040;
+      --check: #e3b341; --failed: #ff7b72; --done: #56d364; --unknown: #98a1b3;
+      --skipped: #aff5b4; --skipped-text: #10131a; --kind-slice: #79b8ff; --kind-task: #ffa657;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--link); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 18px;
+           align-items: center; padding: 10px 16px; background: var(--panel);
+           border-bottom: 1px solid var(--border); }
+  header h1 { margin: 0; font-size: 17px; }
+  header .spacer { flex: 1; }
+  header .muted { color: var(--muted); }
+  button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--border);
+           border-radius: 6px; padding: 4px 12px; cursor: pointer; margin-right: 8px; }
+  button:hover { border-color: var(--muted); }
+  button.tab { margin-right: 0; }
+  button.tab[aria-selected=true] { background: var(--text); color: var(--panel); border-color: var(--text); }
+  #message { margin: 24px 16px; padding: 14px 16px; background: var(--panel);
+             border: 1px solid var(--border); border-radius: 8px; max-width: 640px; }
+  #message p { margin: 0 0 10px; }
+  #board { padding: 12px 16px 40px; }
+  .lane { margin-bottom: 18px; background: var(--lane); border: 1px solid var(--border);
+          border-radius: 10px; padding: 10px 12px 12px; }
+  .lane h2 { margin: 0 0 8px; font-size: 15px; }
+  .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .col h3 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em;
+            color: var(--muted); }
+  .col .cards { display: flex; flex-direction: column; gap: 6px; min-height: 28px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 7px;
+          padding: 7px 9px; box-shadow: var(--shadow); cursor: pointer; }
+  .card:hover { border-color: var(--muted); }
+  .card.needs { border-color: var(--check); box-shadow: 0 0 0 1px var(--check); }
+  .needs-chip { font-size: 11px; font-weight: 600; color: var(--check); }
+  .card.slice { border-left: 4px solid var(--kind-slice); }
+  .card.task { border-left: 4px solid var(--kind-task); }
+  .card .kind { display: flex; gap: 6px; align-items: center; margin-bottom: 2px; font-size: 10px;
+                letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .card .note { margin-top: 2px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .card .title { font-weight: 500; overflow-wrap: anywhere; }
+  .card.task .title { font-weight: 400; }
+  .card .meta { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .badge { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px;
+           color: var(--badge-text); background: var(--unknown); }
+  .badge.IDEA { background: var(--idea); } .badge.TODO { background: var(--todo); }
+  .badge.SPEC { background: var(--spec); } .badge.DOING { background: var(--doing); }
+  .badge.BUILDING { background: var(--building); } .badge.FAILED { background: var(--failed); }
+  .badge.DONE { background: var(--done); }
+  .badge.SKIPPED { background: var(--skipped); color: var(--skipped-text); }
+  .chip, .tag { font-size: 11px; color: var(--muted); background: var(--lane); border-radius: 4px;
+         padding: 0 6px; overflow-wrap: anywhere; }
+  .empty { color: var(--muted); text-align: center; margin: 40px 0; }
+  #overlay { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.45); display: none;
+             align-items: flex-start; justify-content: center; padding: 4vh 12px; }
+  #overlay.open { display: flex; }
+  #dialog { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+            width: min(900px, 100%); max-height: 92vh; display: flex; flex-direction: column;
+            box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+  #dialog .bar { display: flex; gap: 8px; align-items: center; padding: 8px 12px;
+                 border-bottom: 1px solid var(--border); }
+  #dialog .bar .path { flex: 1; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  #dialog .bar button { margin-right: 0; }
+  #content { padding: 4px 22px 22px; overflow: auto; }
+  #content table { border-collapse: collapse; margin: 10px 0; display: block; overflow-x: auto; }
+  #content th, #content td { border: 1px solid var(--border); padding: 4px 9px; text-align: left; }
+  #content pre { background: var(--lane); padding: 10px; border-radius: 6px; overflow-x: auto; }
+  #content code { background: var(--lane); padding: 1px 4px; border-radius: 4px; font-size: 90%; }
+  #content pre code { padding: 0; background: none; }
+  #content blockquote { margin-left: 0; padding-left: 12px; border-left: 3px solid var(--border);
+                        color: var(--muted); }
+  #content dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+  #content dt { font-weight: 600; } #content dd { margin: 0; }
+  #content img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ticket board</h1>
+  <span id="folder" class="muted"></span>
+  <span class="spacer"></span>
+  <span role="tablist"><button class="tab" role="tab" id="tabActive"></button> <button class="tab" role="tab" id="tabFinished"></button></span>
+  <span id="updated" class="muted"></span>
+</header>
+<div id="message" hidden></div>
+<main id="board"></main>
+<div id="overlay"><div id="dialog">
+  <div class="bar"><button id="back" hidden>Back</button><span class="path" id="viewPath"></span>
+    <button id="close" aria-label="Close">Close</button></div>
+  <div id="content"></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script>
+// ---- pure parsing (also run under node for a sanity check) ----
+const COLUMNS = [
+  { name: 'Backlog', words: ['IDEA', 'TODO'] },
+  { name: 'In progress', words: ['SPEC', 'BUILDING', 'DOING'] },
+  { name: 'Needs you', words: ['FAILED'] },
+  { name: 'Done', words: ['DONE', 'SKIPPED'] },
+];
+const SLICE_WORDS = ['IDEA', 'SPEC', 'BUILDING', 'DONE', 'SKIPPED', 'DROPPED'];
+const NEEDS_COL = 2;                       // any status carrying "· needs you: ..." goes here
+const DONE_COL = COLUMNS.length - 1;
+const TASK_WORDS = ['TODO', 'DOING', 'DONE', 'FAILED'];
+const LINK_RE = /\[([^\]]*)\]\(([^)]*)\)/;
+
+function splitRow(line) {
+  const cells = line.trim().split(/(?<!\\)\|/).map(c => c.replace(/\\\|/g, '|').trim());
+  if (cells[0] === '') cells.shift();
+  if (cells[cells.length - 1] === '') cells.pop();
+  return cells;
+}
+
+// First table whose header satisfies `accepts`; rows come with a column lookup by header name.
+function findTable(text, accepts) {
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].trim().startsWith('|')) continue;
+    let end = i;
+    while (end < lines.length && lines[end].trim().startsWith('|')) end++;
+    const header = splitRow(lines[i]).map(h => h.toLowerCase());
+    if (accepts(header)) {
+      const rows = lines.slice(i + 2, end).map(raw => ({ raw, cells: splitRow(raw) }));
+      const col = (row, ...names) => {
+        const idx = header.findIndex(h => names.some(n => h === n || (n.length > 3 && h.startsWith(n))));
+        return idx < 0 ? '' : (row.cells[idx] ?? '');
+      };
+      return { rows, col, headers: splitRow(lines[i]) };
+    }
+    i = end;
+  }
+  return null;
+}
+
+function linkText(cell) { return cell.replace(new RegExp(LINK_RE, 'g'), '$1'); }
+
+// Heading ids as GitHub makes them: repeated slugs get -1, -2, ...
+function headingIds(texts) {
+  const seen = new Set();
+  return texts.map(t => {
+    const base = slug(t);
+    let id = base;
+    for (let n = 1; seen.has(id); n++) id = `${base}-${n}`;
+    seen.add(id);
+    return id;
+  });
+}
+
+function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+const fragmentOf = href => (href.match(/#(.*)$/) || [])[1] || null;
+const plainStatus = status => ({ status, note: '', noteLink: null, noteHref: null, needsYou: false });
+
+// FAILED carries a note after it; any status may carry a "needs you: <what>" marker.
+const NOTE_WORDS = ['FAILED'];
+const NEEDS_RE = /needs you:/i;
+const LINK_GROUP_RE = /\(\s*\[[^\]]*\]\([^)]*\)\s*\)/g;
+
+// The status word plus the note after it. `base` is the file holding the cell, for resolving the note's link.
+function statusOf(cell, words, fallback, base, exists) {
+  const wordRe = new RegExp('\\b(' + words.join('|') + ')\\b');
+  const text = linkText(cell);
+  if (!wordRe.test(text)) return plainStatus(text.trim() || fallback);
+  // The word is bare or inside a link's text; the note is the raw cell after it.
+  const re = new RegExp(LINK_RE.source + '|' + wordRe.source, 'g');
+  let m, status, after = '';
+  while ((m = re.exec(cell))) {
+    const word = m[3] === undefined ? (m[1].match(wordRe) || [])[1] : m[3];
+    if (word) { status = word; after = cell.slice(re.lastIndex); break; }
+  }
+  const needsYou = NEEDS_RE.test(linkText(after));
+  if (!needsYou && !NOTE_WORDS.includes(status)) return plainStatus(status);
+  if (needsYou) after = after.slice(after.search(NEEDS_RE)).replace(NEEDS_RE, '');
+  const link = (after.match(LINK_RE) || [])[2];
+  const shown = linkText(after.replace(LINK_GROUP_RE, ''));
+  const lead = (shown.match(/^[\s—–\-:(]*/) || [''])[0];
+  let note = shown.slice(lead.length).trim();
+  if (lead.includes('(') && note.endsWith(')')) note = note.slice(0, -1).trim();
+  return {
+    status, note, needsYou,
+    noteLink: link === undefined ? null : resolveLink(base, link, exists),
+    noteHref: link === undefined ? null : link,
+  };
+}
+
+function specStatusLine(spec, base, exists) {
+  for (const line of spec.split('\n')) {
+    if (line.startsWith('## ')) break;
+    const m = line.match(/^Status:\s*(.*)/);
+    if (m) return statusOf(m[1], SLICE_WORDS, null, base, exists);
+  }
+  return null;
+}
+
+function columnOf(status) {
+  const i = COLUMNS.findIndex(c => c.words.includes(status));
+  return i < 0 ? 0 : i;
+}
+
+// `**Name**: description` cells are known by their bold prefix.
+function shortName(cell) { return (cell.match(/^\*\*(.+?)\*\*/) || [null, cell])[1].trim(); }
+
+function parseRoadmap(path, text, exists) {
+  const title = (text.match(/^# Roadmap:\s*(.+)$/m) || [])[1] || path;
+  const table = findTable(text, h => h.includes('slice') && h.includes('status'));
+  const slices = (table ? table.rows : []).map(row => {
+    const statusCell = table.col(row, 'status');
+    const specDir = (row.raw.match(/\.\.\/specs\/([^/)\s]+)/) || [])[1] || null;
+    const num = table.col(row, '#');
+    const name = shortName(table.col(row, 'slice'));
+    return {
+      num, name, specDir,
+      rowStatus: statusOf(statusCell, SLICE_WORDS, 'IDEA', path, exists),
+      row: table.headers.map((h, i) => [h, row.cells[i] ?? '']).filter(([, v]) => v && v !== '–' && v !== '-'),
+    };
+  });
+  return { path, title, slices };
+}
+
+// Tasks live in the spec's "## Tasks" table; each opens its "### NN <task>" section.
+function parseSpecTasks(specPath, text, exists) {
+  const at = text.search(/^## Tasks\s*$/m);
+  if (at < 0) return [];
+  const table = findTable(text.slice(at), h => h.includes('task') && h.includes('status'));
+  return (table ? table.rows : []).map(row => {
+    const num = table.col(row, '#');
+    const title = linkText(table.col(row, 'task'));
+    return {
+      num, title, path: specPath, hash: slug(`${num} ${title}`),
+      ...statusOf(table.col(row, 'status'), TASK_WORDS, 'TODO', specPath, exists),
+    };
+  });
+}
+
+// files: { 'roadmaps/x.md': text, 'specs/dir/SPEC.md': text, ... } -> lanes of cards.
+function buildModel(files) {
+  const exists = p => files[p] !== undefined;
+  const specDirs = [...new Set(Object.keys(files).map(p => (p.match(/^specs\/([^/]+)\/SPEC\.md$/) || [])[1])
+    .filter(Boolean))];
+  const tasksOf = dir => parseSpecTasks(`specs/${dir}/SPEC.md`, files[`specs/${dir}/SPEC.md`], exists);
+  const specTitle = dir => ((files[`specs/${dir}/SPEC.md`].match(/^# Spec:\s*(.+)$/m) || [])[1]) || dir;
+  const declaredOf = dir => specStatusLine(files[`specs/${dir}/SPEC.md`], `specs/${dir}/SPEC.md`, exists);
+  const taskCards = (tasks, tag) => tasks.map(t => ({
+    kind: 'task', title: t.title, num: t.num, tag, path: t.path, hash: t.hash,
+    status: t.status, note: t.note, noteLink: t.noteLink, noteHref: t.noteHref, needsYou: t.needsYou,
+  }));
+  // A spec's slice card (status from SPEC.md, else `fallback`) followed by its task cards.
+  const specCards = (dir, { title, num = '', tag, fallback }) => {
+    const tasks = tasksOf(dir);
+    const st = declaredOf(dir) || fallback || plainStatus(
+      tasks.length > 0 && tasks.every(t => t.status === 'DONE') ? 'DONE' : 'SPEC');
+    return [
+      { kind: 'slice', title, num, ...st, path: `specs/${dir}/SPEC.md` },
+      ...(st.status === 'DROPPED' ? [] : taskCards(tasks, tag)),
+    ];
+  };
+
+  const roadmapPaths = Object.keys(files).filter(p => /^roadmaps\/[^/]+\.md$/.test(p)).sort().reverse();
+  const roadmaps = roadmapPaths.map(p => parseRoadmap(p, files[p], exists));
+  const linked = new Set(roadmaps.flatMap(rm => rm.slices.map(s => s.specDir).filter(Boolean)));
+  // Unlinked `<stamp>--<milestone>--<slice>` folders belong to the newest roadmap of that milestone.
+  const strays = specDirs.filter(d => !linked.has(d)).sort();
+  const roadmapOf = dir => {
+    const [, milestone, slice] = dir.split('--').length === 3 ? dir.split('--') : [];
+    return slice === undefined ? null
+      : roadmapPaths.find(p => (p.match(/^roadmaps\/\d{8}-\d{4}-(.+)\.md$/) || [])[1] === milestone) || null;
+  };
+
+  const lanes = roadmaps.map(rm => {
+    const unplaced = strays.filter(d => roadmapOf(d) === rm.path);
+    const cards = [];
+    for (const s of rm.slices) {
+      let dir = s.specDir && exists(`specs/${s.specDir}/SPEC.md`) ? s.specDir : null;
+      if (!dir) {
+        dir = unplaced.find(d => slug(s.name) === d.split('--')[2]) || null;
+        if (dir) unplaced.splice(unplaced.indexOf(dir), 1);
+      }
+      if (dir) cards.push(...specCards(dir, {
+        title: s.name, num: s.num, tag: `${s.num ? `Slice ${s.num} · ` : ''}${s.name}`, fallback: s.rowStatus }));
+      else cards.push({ kind: 'slice', title: s.name, num: s.num, ...s.rowStatus, path: null, roadmap: rm.path, row: s.row });
+    }
+    for (const dir of unplaced) cards.push(...specCards(dir, { title: specTitle(dir), tag: specTitle(dir) }));
+    return { path: rm.path, title: rm.title, cards };
+  });
+
+  const ideas = strays.filter(d => !roadmapOf(d)).map(dir => specCards(dir, { title: specTitle(dir), tag: specTitle(dir) })).flat();
+  lanes.push({ path: null, title: 'Small ideas', cards: ideas });
+
+  for (const lane of lanes) {
+    lane.cards = lane.cards.filter(c => c.status !== 'DROPPED');
+    lane.cards.forEach(c => {
+      c.col = c.needsYou ? NEEDS_COL : columnOf(c.status);
+      c.known = COLUMNS.some(k => k.words.includes(c.status));
+    });
+    lane.finished = lane.cards.length > 0 && lane.cards.every(c => c.col === DONE_COL);
+    lane.active = lane.cards.some(c => c.col !== DONE_COL);
+  }
+  return lanes;
+}
+
+// Resolve `href` against the file `base`; null when it is external or leaves tickets/.
+function resolveLink(base, href, exists = () => true) {
+  if (/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(href)) return null;
+  const clean = href.replace(/[?#].*$/, '');
+  if (!clean) return null;
+  const parts = base.split('/').slice(0, -1);
+  for (const seg of clean.split('/')) {
+    if (seg === '..') { if (!parts.length) return null; parts.pop(); }
+    else if (seg !== '.' && seg !== '') parts.push(seg);
+  }
+  const path = parts.join('/');
+  const last = parts[parts.length - 1] || '';
+  if (/\.md$/i.test(last)) return path;
+  if (clean.endsWith('/') || !last.includes('.')) return exists(path + '/SPEC.md') ? path + '/SPEC.md' : null;
+  return null;
+}
+// ---- end pure parsing ----
+
+if (typeof document !== 'undefined') (function () {
+  const POLL_MS = 2000;
+  const $ = id => document.getElementById(id);
+  const state = {
+    dir: null, files: {}, lanes: [], sig: '', tab: 'active',
+    view: null, stack: [],            // view: {path} or {roadmap, title} (a slice without a spec)
+  };
+
+  // ---- connection ----
+  const idb = () => new Promise((res, rej) => {
+    const r = indexedDB.open('kanban-board', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  async function kv(mode, fn) {
+    const db = await idb();
+    return new Promise((res, rej) => {
+      const req = fn(db.transaction('kv', mode).objectStore('kv'));
+      req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+    });
+  }
+  // Keyed by this page's path: every file:// page shares one origin, so copies of the board
+  // in different repos would otherwise share (and overwrite) one remembered folder.
+  const HANDLE_KEY = 'dir:' + location.pathname;
+  const saveHandle = h => kv('readwrite', s => s.put(h, HANDLE_KEY));
+  const loadHandle = () => kv('readonly', s => s.get(HANDLE_KEY));
+
+  function showMessage(html, buttons = []) {
+    const box = $('message');
+    box.innerHTML = html;
+    for (const [label, fn] of buttons) {
+      const b = document.createElement('button'); b.textContent = label; b.onclick = fn; box.append(b);
+    }
+    box.hidden = false;
+  }
+  const hideMessage = () => { $('message').hidden = true; };
+
+  async function pickFolder() {
+    try {
+      const h = await window.showDirectoryPicker({ mode: 'read' });
+      await saveHandle(h); connect(h);
+    } catch (e) { /* cancelled */ }
+  }
+  async function reconnect(h) {
+    if ((await h.requestPermission({ mode: 'read' })) === 'granted') connect(h);
+  }
+  function connect(h) {
+    state.dir = h; hideMessage(); $('folder').textContent = h.name + '/';
+    poll();
+  }
+  async function start() {
+    $('folder').title = 'Click to open another folder';
+    $('folder').style.cursor = 'pointer';
+    $('folder').onclick = pickFolder;
+    if (!window.showDirectoryPicker) {
+      showMessage('<p>This board needs the File System Access API, so use Chrome, Edge or Arc.</p>');
+      return;
+    }
+    let h = null;
+    try { h = await loadHandle(); } catch (e) { /* no storage */ }
+    if (h && (await h.queryPermission({ mode: 'read' })) === 'granted') return connect(h);
+    if (h) {
+      $('folder').textContent = h.name + '/';
+      showMessage('<p>Reconnect to read the tickets folder again.</p>',
+        [['Reconnect', () => reconnect(h)], ['Open another folder', pickFolder]]);
+    } else {
+      showMessage('<p>Pick the repository\'s <code>tickets/</code> folder. The board re-reads it every 2 s; ' +
+        'nothing is written.</p>', [['Open tickets folder', pickFolder]]);
+    }
+  }
+
+  // ---- reading ----
+  async function readText(path) {
+    try {
+      const parts = path.split('/');
+      let d = state.dir;
+      for (const p of parts.slice(0, -1)) d = await d.getDirectoryHandle(p);
+      return await (await (await d.getFileHandle(parts.at(-1))).getFile()).text();
+    } catch (e) {
+      if (e && e.name === 'NotAllowedError') throw e;
+      return null;                               // vanished mid-read: skip until next poll
+    }
+  }
+  async function listDir(path) {
+    try {
+      let d = state.dir;
+      for (const p of path.split('/').filter(Boolean)) d = await d.getDirectoryHandle(p);
+      const out = [];
+      for await (const [name, h] of d.entries()) out.push([name, h.kind]);
+      return out;
+    } catch (e) {
+      if (e && e.name === 'NotAllowedError') throw e;
+      return [];
+    }
+  }
+  async function readAll() {
+    const files = {};
+    const grab = async path => { const t = await readText(path); if (t !== null) files[path] = t; };
+    const jobs = [];
+    for (const [n, k] of await listDir('roadmaps'))
+      if (k === 'file' && n.endsWith('.md')) jobs.push(grab('roadmaps/' + n));
+    for (const [d, k] of await listDir('specs')) {
+      if (k !== 'directory') continue;
+      jobs.push(grab(`specs/${d}/SPEC.md`));
+    }
+    await Promise.all(jobs);
+    for (const p of [state.view && state.view.path, ...state.stack.map(v => v.path)])
+      if (p && files[p] === undefined) await grab(p);
+    return files;
+  }
+
+  let polling = false, pollTimer = null;
+  async function poll() {
+    if (polling) return;
+    clearTimeout(pollTimer);
+    polling = true;
+    try {
+      const files = await readAll();
+      const sig = JSON.stringify(Object.keys(files).sort().map(k => [k, files[k]]));
+      if (sig !== state.sig) {
+        state.sig = sig; state.files = files; state.lanes = buildModel(files);
+        render();
+      }
+      $('updated').textContent = 'updated ' + new Date().toLocaleTimeString();
+    } catch (e) {
+      if (e && e.name === 'NotAllowedError') {
+        showMessage('<p>Access to the folder was lost.</p>', [['Reconnect', () => reconnect(state.dir)]]);
+        polling = false;
+        return;
+      }
+      console.error(e);
+      $('updated').textContent = 'read failed';
+    }
+    polling = false;
+    pollTimer = setTimeout(poll, POLL_MS);
+  }
+
+  // ---- rendering ----
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function renderCard(card) {
+    const c = el('div', 'card ' + card.kind + (card.needsYou ? ' needs' : ''));
+    const kind = el('div', 'kind', card.kind);
+    if (card.kind === 'slice' && card.num) kind.append(el('span', 'chip', '#' + card.num));
+    if (card.needsYou) kind.append(el('span', 'needs-chip', 'needs you'));
+    c.append(kind, el('div', 'title', card.title));
+    if (card.note) c.append(el('div', 'note', card.note));
+    const meta = el('div', 'meta');
+    meta.append(el('span', card.known ? 'badge ' + card.status : 'badge', card.status));
+    if (card.tag) meta.append(el('span', 'tag', card.tag));
+    c.append(meta);
+    c.onclick = () => {
+      state.view = null; state.stack = [];
+      if (card.noteLink) return show({ path: card.noteLink, hash: fragmentOf(card.noteHref) });
+      if (/^https?:/i.test(card.noteHref || '')) return void window.open(card.noteHref, '_blank', 'noopener');
+      show(card.path ? { path: card.path, hash: card.hash } : { roadmap: card.roadmap, title: card.title });
+    };
+    return c;
+  }
+
+  function renderLane(lane) {
+    const box = el('section', 'lane');
+    box.append(el('h2', '', lane.title));
+    const cols = el('div', 'cols');
+    COLUMNS.forEach((col, i) => {
+      const colEl = el('div', 'col');
+      colEl.append(el('h3', '', col.name));
+      const cards = el('div', 'cards');
+      lane.cards.filter(c => c.col === i).forEach(c => cards.append(renderCard(c)));
+      colEl.append(cards);
+      cols.append(colEl);
+    });
+    box.append(cols);
+    return box;
+  }
+
+  function render() {
+    const board = $('board');
+    const y = window.scrollY;
+    board.replaceChildren();
+    const isActive = state.tab === 'active';
+    const lanes = state.lanes.filter(l => isActive ? l.active : l.finished);
+    $('tabActive').textContent = `Active (${state.lanes.filter(l => l.active).length})`;
+    $('tabFinished').textContent = `Finished (${state.lanes.filter(l => l.finished).length})`;
+    $('tabActive').setAttribute('aria-selected', isActive);
+    $('tabFinished').setAttribute('aria-selected', !isActive);
+    lanes.forEach(l => board.append(renderLane(l)));
+    if (!lanes.length) board.append(el('p', 'empty', 'Nothing here.'));
+    window.scrollTo(0, y);
+    if (state.view) renderView();
+  }
+
+  // ---- magnified view ----
+  function show(view) {
+    if (state.view) state.stack.push(state.view);
+    state.view = view;
+    renderView(true);
+  }
+  async function renderView(reset) {
+    const content = $('content');
+    const top = reset ? 0 : content.scrollTop;
+    let v = state.view;
+    if (!v.path) {
+      const lane = state.lanes.find(l => l.path === v.roadmap);
+      const card = lane && lane.cards.find(c => c.kind === 'slice' && c.title === v.title);
+      if (card && card.path) v = state.view = { path: card.path };
+      else v = { ...v, card };
+    }
+    $('viewPath').textContent = v.path ? 'tickets/' + v.path : v.title;
+    $('back').hidden = state.stack.length === 0;
+    if (v.path) {
+      let text = state.files[v.path];
+      if (text === undefined) {
+        const read = await readText(v.path);
+        if (state.view !== v) return;
+        if (read !== null) { text = read; state.files[v.path] = read; }
+      }
+      content.innerHTML = text === undefined ? '<p>File not found.</p>' : marked.parse(text, { gfm: true });
+      const heads = [...content.querySelectorAll('h1,h2,h3,h4,h5,h6')];
+      const ids = headingIds(heads.map(h => h.textContent));
+      heads.forEach((h, i) => { h.id = ids[i]; });
+      wireLinks(content, v.path);
+    } else {
+      const dl = el('dl');
+      const row = v.card ? v.card.row : [];
+      row.forEach(([k, val]) => { dl.append(el('dt', '', k), el('dd', '', val)); });
+      content.replaceChildren(el('h2', '', v.title),
+        v.card ? (row.length ? dl : el('p', '', 'No spec yet.')) : el('p', '', 'This slice is no longer in the roadmap.'));
+    }
+    $('overlay').classList.add('open');
+    content.scrollTop = top;
+    if (v.hash && !v.scrolled) { v.scrolled = true; scrollToHeading(content, v.hash); }
+  }
+  function scrollToHeading(root, fragment) {
+    let id = fragment;
+    try { id = decodeURIComponent(fragment); } catch (e) { /* keep raw */ }
+    const h = [...root.querySelectorAll('[id]')].find(e => e.id === slug(id));
+    if (h) h.scrollIntoView();
+  }
+  function wireLinks(root, base) {
+    root.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute('href');
+      const path = resolveLink(base, href, p => state.files[p] !== undefined);
+      if (path) {
+        a.onclick = e => { e.preventDefault(); show({ path, hash: fragmentOf(href) }); };
+      } else if (href.startsWith('#')) {
+        a.onclick = e => { e.preventDefault(); scrollToHeading(root, href.slice(1)); };
+      } else {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+    });
+  }
+  function closeView() {
+    state.view = null; state.stack = [];
+    $('overlay').classList.remove('open');
+  }
+  $('back').onclick = () => { state.view = state.stack.pop(); renderView(true); };
+  $('close').onclick = closeView;
+  $('overlay').onclick = e => { if (e.target === $('overlay')) closeView(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.view) closeView(); });
+  $('tabActive').onclick = () => { state.tab = 'active'; render(); };
+  $('tabFinished').onclick = () => { state.tab = 'finished'; render(); };
+
+  start();
+})();
+</script>
+</body>
+</html>

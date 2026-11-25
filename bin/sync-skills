@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
-# Sync skills from this repo into a project's .claude/skills/ as symlinks.
+# Sync skills and agents from this repo into a project as symlinks.
 #
 # Usage: sync-skills [project-dir]    (default: current directory)
 #
-# The project's .claude/skills.txt lists the skills to link, one
-# "category/skill" per line. Blank lines and "#" comments are ignored.
-# If the file doesn't exist, it is created with every available skill.
+# The project's .claude/skills.txt lists what to link, one entry per line:
+#   <category>/<skill>   -> .claude/skills/<skill>      (from skills/<category>/<skill>/)
+#   agents/<name>        -> .claude/agents/<name>.md    (from agents/<name>.md)
+# Blank lines and "#" comments are ignored. If the file doesn't exist, it is
+# created with everything available, grouped under "# <category>" headings.
 #
 # Only symlinks that point into this repo are added or removed. A project's
-# own skills in .claude/skills/ are never touched.
+# own skills and agents are never touched.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 SKILLS_ROOT="$REPO/skills"
+AGENTS_ROOT="$REPO/agents"
 
 PROJECT="$(cd "${1:-.}" && pwd -P)"
 if [ "$PROJECT" = "$REPO" ]; then
@@ -20,32 +23,42 @@ if [ "$PROJECT" = "$REPO" ]; then
   exit 1
 fi
 CLAUDE_DIR="$PROJECT/.claude"
-LINK_DIR="$CLAUDE_DIR/skills"
+SKILL_LINKS="$CLAUDE_DIR/skills"
+AGENT_LINKS="$CLAUDE_DIR/agents"
 LIST="$CLAUDE_DIR/skills.txt"
 
-# All available skills as "category/skill", sorted.
+if [ -d "$SKILLS_ROOT/agents" ]; then
+  echo "error: 'agents' is reserved and can't be a skill category" >&2
+  exit 1
+fi
+
+# Everything available: "category/skill" lines, then "agents/name" lines.
 available() {
   (cd "$SKILLS_ROOT" && find . -mindepth 3 -maxdepth 3 -name SKILL.md) \
     | sed -e 's|^\./||' -e 's|/SKILL\.md$||' | sort
+  if [ -d "$AGENTS_ROOT" ]; then
+    (cd "$AGENTS_ROOT" && find . -maxdepth 1 -name '*.md') \
+      | sed -e 's|^\./|agents/|' -e 's|\.md$||' | sort
+  fi
 }
 
 ALL="$(available)"
 
 # Skill names must be unique across categories, since links are flat.
-DUPES="$(printf '%s\n' "$ALL" | sed '/^$/d' | sed 's|.*/||' | sort | uniq -d)"
+DUPES="$(printf '%s\n' "$ALL" | grep -v '^agents/' | sed '/^$/d' | sed 's|.*/||' | sort | uniq -d || true)"
 if [ -n "$DUPES" ]; then
   echo "error: skill names used in more than one category: $DUPES" >&2
   exit 1
 fi
 
-mkdir -p "$LINK_DIR"
+mkdir -p "$SKILL_LINKS" "$AGENT_LINKS"
 
 if [ ! -f "$LIST" ]; then
   {
-    echo "# Skills from $REPO linked into this project."
-    echo "# One category/skill per line. Delete or comment out (#) a line, then"
+    echo "# Skills and agents from $REPO linked into this project."
+    echo "# One entry per line. Delete or comment out (#) a line, then"
     echo "# run sync-skills again to remove it."
-    # Group skills under a "# category" heading, a blank line between groups.
+    # Group entries under a "# category" heading, a blank line between groups.
     printf '%s\n' "$ALL" | sed '/^$/d' | awk -F/ '
       $1 != cat { cat = $1; printf "\n# %s\n", cat }
       { print }'
@@ -53,20 +66,37 @@ if [ ! -f "$LIST" ]; then
   echo "created $LIST"
 fi
 
-# Wanted skills: strip comments and whitespace, drop blanks.
+# Wanted entries: strip comments and whitespace, drop blanks.
 WANTED="$(sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$LIST" | sed '/^$/d' | sort -u)"
 
 is_in() { printf '%s\n' "$2" | grep -qxF -- "$1"; }
 
-# Remove links into this repo that are no longer wanted (or are dangling).
-for link in "$LINK_DIR"/*; do
-  [ -L "$link" ] || continue
-  target="$(readlink "$link")"
-  case "$target" in
-    "$SKILLS_ROOT"/*) ;;
-    *) continue ;;
+# Source path and link path for an entry.
+source_of() {
+  case "$1" in
+    agents/*) echo "$AGENTS_ROOT/${1#agents/}.md" ;;
+    *) echo "$SKILLS_ROOT/$1" ;;
   esac
-  entry="${target#"$SKILLS_ROOT"/}"
+}
+link_of() {
+  case "$1" in
+    agents/*) echo "$AGENT_LINKS/${1#agents/}.md" ;;
+    *) echo "$SKILL_LINKS/${1##*/}" ;;
+  esac
+}
+# Entry for a link target inside this repo, or nothing.
+entry_of() {
+  case "$1" in
+    "$SKILLS_ROOT"/*) echo "${1#"$SKILLS_ROOT"/}" ;;
+    "$AGENTS_ROOT"/*.md) local n="${1#"$AGENTS_ROOT"/}"; echo "agents/${n%.md}" ;;
+  esac
+}
+
+# Remove links into this repo that are no longer wanted (or are dangling).
+for link in "$SKILL_LINKS"/* "$AGENT_LINKS"/*; do
+  [ -L "$link" ] || continue
+  entry="$(entry_of "$(readlink "$link")")"
+  [ -n "$entry" ] || continue
   if ! is_in "$entry" "$WANTED" || [ ! -e "$link" ]; then
     rm "$link"
     echo "unlinked $entry"
@@ -76,35 +106,38 @@ done
 # Add missing links.
 for entry in $WANTED; do
   if ! is_in "$entry" "$ALL"; then
-    echo "warning: $entry is in skills.txt but not in $SKILLS_ROOT" >&2
+    echo "warning: $entry is in skills.txt but not in $REPO" >&2
     continue
   fi
-  name="${entry##*/}"
-  link="$LINK_DIR/$name"
-  if [ -L "$link" ] && [ "$(readlink "$link")" = "$SKILLS_ROOT/$entry" ]; then
+  src="$(source_of "$entry")"
+  link="$(link_of "$entry")"
+  if [ -L "$link" ] && [ "$(readlink "$link")" = "$src" ]; then
     continue
   fi
   if [ -e "$link" ] || [ -L "$link" ]; then
     echo "warning: $link already exists and isn't a link to $entry, skipping" >&2
     continue
   fi
-  ln -s "$SKILLS_ROOT/$entry" "$link"
+  ln -s "$src" "$link"
   echo "linked $entry"
 done
 
 # Keep the links out of the project's git: they are absolute paths into this
-# machine. The ignore file lists itself, so it isn't committed either.
-{
-  echo ".gitignore"
-  for link in "$LINK_DIR"/*; do
-    [ -L "$link" ] || continue
-    case "$(readlink "$link")" in
-      "$SKILLS_ROOT"/*) echo "/$(basename "$link")" ;;
-    esac
-  done
-} > "$LINK_DIR/.gitignore"
+# machine. Each ignore file lists itself, so it isn't committed either.
+write_ignore() {
+  local dir="$1"
+  {
+    echo ".gitignore"
+    for link in "$dir"/*; do
+      [ -L "$link" ] || continue
+      if [ -n "$(entry_of "$(readlink "$link")")" ]; then echo "/$(basename "$link")"; fi
+    done
+  } > "$dir/.gitignore"
+}
+write_ignore "$SKILL_LINKS"
+write_ignore "$AGENT_LINKS"
 
-# Point out skills that exist in the repo but aren't mentioned in skills.txt.
+# Point out entries that exist in the repo but aren't mentioned in skills.txt.
 NEW=""
 for entry in $ALL; do
   grep -qE "^[[:space:]#]*${entry}[[:space:]]*(#.*)?$" "$LIST" || NEW="$NEW $entry"
