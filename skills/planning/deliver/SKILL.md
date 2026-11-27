@@ -19,13 +19,15 @@ description: Build approved specs end to end - tasks implemented by parallel age
   - warn that permission prompts will stall the run, and wait for a go.
 
 ## Branch
-- Roadmap slices: `milestone/<milestone>` from the default branch; slices stack on it.
+- Roadmap: one branch `milestone/<milestone>` from the default branch for the whole roadmap; slices stack on it.
+  - Extra branches from it are allowed when useful; merge them back into it, never into the default branch.
+  - Merged into the default branch only once every slice is approved.
 - One-off spec: `spec/<slice>` from the default branch.
 - Reuse the branch if it exists.
 
 ## Per slice
 0. Checkpointed, slice at `IDEA`: run `spec` for it (interview, then approval in plan mode), then continue with this slice in the same run.
-1. Status `BUILDING`; commit.
+1. Status `BUILDING`; commit; note that commit in `LOG.md` as the slice's start.
 2. "Planned at build time": plan files and tasks now from the current code (`spec` rules).
    - Checkpointed: show the updated spec via plan mode and wait for approval.
    - Unattended: write and commit it without asking.
@@ -44,7 +46,7 @@ description: Build approved specs end to end - tasks implemented by parallel age
 - On a failure: mark it `FAILED — <reason> ([log](LOG.md#...))`; let the wave finish; merge what succeeded; then treat the slice as blocked.
 
 ## Review
-1. A fresh `reviewer` reviews the branch against the spec.
+1. A fresh `reviewer` reviews the slice against the spec: the branch, with the slice's start commit as base.
 2. Fix round: send each implementer its findings and the branch name, continued with `SendMessage`.
    - A finding with no owner goes to the implementer of the closest task.
    - If an agent can't be continued, brief a fresh `implementer` with its task and the findings, with `isolation: worktree`.
@@ -57,24 +59,27 @@ description: Build approved specs end to end - tasks implemented by parallel age
 4. No second fix round.
 
 ## Final checkpoint
-- Write `## Final checkpoint` in `LOG.md` (`templates/log.md`), commit, and tag that commit `end/<spec folder>`.
+- Write `## Final checkpoint` in `LOG.md` (`templates/log.md`); commit.
 - Status: `BUILDING · needs you: approve final checkpoint ([log](<path to LOG.md>#final-checkpoint))`; commit.
 - Don't use plan mode here. Write a short summary in chat:
   - what was built, in a few bullets;
   - anything that needs a look: deviations, assumptions, won't-fix findings, unfixed minors;
   - a link to the full checkpoint in `LOG.md`.
-- End by saying what approval does, never offering to start the next slice: "Approve and I'll merge into `<default>`, push and clean up. Or tell me what to change." Then wait.
+- End by saying what approval does, never offering to start the next slice; then wait:
+  - one-off spec, or a roadmap's last slice: "Approve and I'll merge into `<default>`, push and clean up. Or tell me what to change."
+  - other roadmap slices: "Approve and I'll mark it done; the milestone is merged into `<default>` once every slice is approved. Or tell me what to change."
 - Unattended: give the summaries when the run is over, one slice at a time, in order.
 
 ## On approval
-1. `git checkout <default>` and `git merge --no-ff end/<spec folder>`.
-2. Status `DONE` (roadmap row or spec header); commit.
-3. If there's a remote: push the default branch. Never force; if rejected, stop and tell the user.
-4. Delete the tag.
-5. When every slice on the branch is merged: delete its worktrees, and the branch locally and on the remote.
-6. Otherwise merge the default branch back into the milestone branch.
-7. Checkpointed: stop. End with "Merged. Next slice: `<next>`. Run `/clear`, then `/deliver`." (or "Milestone done.").
-8. Unattended: give the next slice's summary.
+1. Status `DONE` (roadmap row or spec header); commit on the branch.
+2. Roadmap slice with slices left to approve: no merge.
+   - Checkpointed: stop. End with "Slice done. Next: `<next>`. Run `/clear`, then `/deliver`."
+   - Unattended: give the next slice's summary.
+3. One-off spec, or the roadmap's last slice (every other slice `DONE`, `SKIPPED` or `DROPPED`):
+   1. `git checkout <default>` and `git merge --no-ff <branch>`.
+   2. If there's a remote: push the default branch. Never force; if rejected, stop and tell the user.
+   3. Delete the branch's worktrees, and the branch and any extra branches from it, locally and on the remote.
+   4. End with "Merged into `<default>`." (roadmap: "Milestone done.").
 
 ## On remarks or rejection
 - Fixes go to the owning implementers, as in the fix round; then update the checkpoint in `LOG.md` and give a new summary in chat.

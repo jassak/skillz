@@ -59,7 +59,7 @@ One capability, a few commits, worth agreeing on before it's built.
   and anything worth a look (deviations, assumptions, findings not fixed). The
   full final checkpoint, with evidence per acceptance criterion and steps to
   try it, is in the spec's `LOG.md`.
-- Reply to approve: it's merged into the default branch, pushed if there's a
+- Reply to approve: its `spec/<name>` branch is merged into the default branch, pushed if there's a
   remote, and branches and worktrees are cleaned up. Or say what to change:
   it's fixed and you get a new summary.
 
@@ -74,9 +74,10 @@ Several capabilities that build on each other ("recipe photos": add, view, crop)
 - Type: `/deliver`
 - It takes the next slice whose dependencies are done, writes its spec with you
   (as in case 4), builds it, and shows the final checkpoint.
-- Approve: the slice is merged and the run stops. Then `/clear` and `/deliver`
-  for the next slice, so each slice starts with a fresh context. Slices stack on one
-  `milestone/<name>` branch; each is merged when you approve it.
+- Approve: the slice is marked done and the run stops. Then `/clear` and
+  `/deliver` for the next slice, so each slice starts with a fresh context.
+- Slices stack on one `milestone/<name>` branch. It's merged into the default
+  branch only when you approve the last slice.
 
 ## 6. Work done while you're away
 
@@ -91,8 +92,8 @@ You'll be away for hours and want the agents to finish a milestone meanwhile.
 - Type: `/deliver the whole roadmap, unattended`
 - Make sure permission prompts won't stall it (Claude warns you).
 - Slices are built one after another. When you're back, you get each slice's
-  summary in chat, one at a time, in order. Approving merges that slice;
-  rejecting one holds the ones after it until it's fixed.
+  summary in chat, one at a time, in order. Approving the last one merges the
+  milestone; rejecting one holds the ones after it until it's fixed.
 - Decisions Claude took on its own are marked *(assumed)*; the summary points
   them out and the checkpoint in `LOG.md` lists them all.
 

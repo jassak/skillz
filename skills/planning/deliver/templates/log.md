@@ -2,6 +2,8 @@
 
 Spec: [`SPEC.md`](SPEC.md)
 
+Start: <!-- the slice's BUILDING commit; the review's base -->
+
 ## Implementation
 <!-- Per task, after its merge: ### NN <task> — commit, agent, deviations, notes; or the failure. -->
 
@@ -13,7 +15,7 @@ Then ### Fixes — per finding: the fix commit and what changed, or "won't fix, 
 <!-- Only if round 1 had a major finding: which majors are fixed; those left are escalated. -->
 
 ## Final checkpoint
-<!-- - End tag: end/<spec folder>
+<!-- - End commit: the commit before this checkpoint.
 - Tasks: commit and deviations each.
 - Review: findings and fixes per round; unfixed minors.
 - Assumptions: every *(assumed)* decision, and any taken during the build.

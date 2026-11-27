@@ -6,7 +6,7 @@ description: Review a whole branch for correctness, design, tests and naming, an
 # Review: Judge the Whole Branch
 
 ## Setup
-- Branch: the one given, else the current one; base: its merge-base with the default branch.
+- Branch: the one given, else the current one; base: the one given, else its merge-base with the default branch.
 - Diff: `git diff <base>...<branch>`; stop early if it's empty or invalid.
 - Spec: the one given, else one the branch adds or names; without one, skip the spec checks.
 - Judge the branch as a whole, not just the last commit.

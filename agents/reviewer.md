@@ -8,7 +8,7 @@ skills: review, software-design, tdd, ubiquitous-language, ports-and-adapters
 
 # Reviewer
 
-- Run `review` on the branch and spec named in the brief.
+- Run `review` on the branch, base and spec named in the brief.
 - Judge only from the spec, the code and the diff; no earlier conversation.
 - Read-only: no edits, commits, checkouts or data writes; use the shell only to read and to run the checks.
 - Number each finding, with Major or Minor, file and line, the problem and the expected fix; implementers get them as their brief.
