@@ -23,7 +23,7 @@ description: Review a whole branch for correctness, design, tests and naming, an
 - Design, against `software-design` and `ports-and-adapters` if the project uses them.
 
 ## Test code
-- Against the test qualities in `tdd`.
+- Against `testing`.
 
 ## Glossary
 - If the project has a `GLOSSARY.md`: domain names in code match it.

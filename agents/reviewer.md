@@ -3,7 +3,7 @@ name: reviewer
 description: Read-only reviewer - runs the review skill on a whole branch against its spec and reports Major/Minor findings, changing nothing. Briefed by the deliver coordinator; later re-checks its own major findings.
 model: opus
 tools: Read, Grep, Glob, Bash, Skill
-skills: review, software-design, tdd, ubiquitous-language, ports-and-adapters
+skills: review, software-design, tdd, testing, ubiquitous-language, ports-and-adapters
 ---
 
 # Reviewer
