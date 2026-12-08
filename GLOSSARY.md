@@ -1,10 +1,19 @@
 # Glossary
 
 **Autonomy contract**:
-The roadmap's `## Autonomy` section, which governs an unattended run: what Claude may decide, what stops it, and what happens on a blocked slice.
+The roadmap's `## Autonomy` section, which governs an unsupervised run: the four fixed rules and the answer chosen for each.
 
 **Coordinator**:
 The main session running `deliver`; it plans, briefs, merges and tracks status, and never writes production code.
 
+**Mode**:
+How a roadmap is built, stored in its `Mode:` line: supervised or unsupervised.
+
 **Slice**:
 One capability of a milestone, delivered by one spec.
+
+**Supervised run**:
+The user approves each slice's final checkpoint before the next slice starts; each slice's spec is written with the user when the slice starts.
+
+**Unsupervised run**:
+Every slice's spec is written up front; slices are built one after another without the user, under the roadmap's Autonomy rules; approvals wait until the user is back.
