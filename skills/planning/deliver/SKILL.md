@@ -1,22 +1,29 @@
 ---
 name: deliver
-description: Build approved specs end to end - tasks implemented by parallel agents, reviewed, fixed, then shown at a final checkpoint and merged on approval. Handles one spec, several, or a whole roadmap, checkpointed or unattended. Use when the user wants a spec, slice, roadmap or milestone built.
+description: Build approved specs end to end - tasks implemented by parallel agents, reviewed, fixed, then shown at a final checkpoint and merged on approval. Handles one spec, several, or a whole roadmap, supervised or unsupervised. Use when the user wants a spec, slice, roadmap or milestone built.
 ---
 
 # Deliver: Build Approved Specs
 
 ## Scope and mode
 - Scope: one spec, a list of specs, or a roadmap (all slices not `DONE`, `SKIPPED` or `DROPPED`, in order).
-- No spec yet: checkpointed runs `spec` as the slice's first step; unattended stops before starting.
-- **Checkpointed** (default): the user approves each slice's final checkpoint before the next slice starts.
-- **Unattended**: slices are built one after another without the user; approvals wait until they're back.
+- Mode: what the user said when invoking, else the roadmap's `Mode:` line. One-off specs are always supervised.
+- Roadmap with no `Mode:` line: ask once, as in `roadmap`'s "Mode question"; write the line under the title; commit.
+- **Supervised**: the user approves each slice's final checkpoint before the next slice starts; a slice's spec is written when it starts.
+- **Unsupervised**: slices are built one after another without the user, under the roadmap's Autonomy rules; approvals wait until they're back.
+
+## Switching mode
+- A mode said when invoking that differs from the `Mode:` line: rewrite the line, log the switch, dated, in the roadmap's decisions log; commit.
+- To unsupervised with slices at `IDEA` or no `## Autonomy`: first run, for those slices, the up-front interview and the Autonomy rules as in `roadmap`'s "Planning an unsupervised run", approved via plan mode.
 
 ## Before starting
 - `.claude/settings.json` must have `"worktree": {"baseRef": "head"}`; if missing, ask to add it.
 - The working tree must be clean.
-- Unattended:
-  - every spec in scope is approved, and the roadmap has an `## Autonomy` section;
-  - warn that permission prompts will stall the run, and wait for a go.
+- Unsupervised:
+  - a slice at `IDEA` or no `## Autonomy`: run the up-front interview first, as when switching;
+  - every spec in scope is approved;
+  - the rest of the pre-flight checks, as in `roadmap`'s "Pre-flight (unsupervised)";
+  - wait for a go, unless the user just said yes to starting at roadmap approval.
 
 ## Branch
 - Roadmap: one branch `milestone/<milestone>` from the default branch for the whole roadmap; slices stack on it.
@@ -26,14 +33,14 @@ description: Build approved specs end to end - tasks implemented by parallel age
 - Reuse the branch if it exists.
 
 ## Per slice
-0. Checkpointed, slice at `IDEA`: run `spec` for it (interview, then approval in plan mode), then continue with this slice in the same run.
+0. Supervised, slice at `IDEA`: run `spec` for it (interview, then approval in plan mode), then continue with this slice in the same run.
 1. Status `BUILDING`; commit; note that commit in `LOG.md` as the slice's start.
 2. "Planned at build time": plan files and tasks now from the current code (`spec` rules).
-   - Checkpointed: show the updated spec via plan mode and wait for approval.
-   - Unattended: write and commit it without asking.
+   - Supervised: show the updated spec via plan mode and wait for approval.
+   - Unsupervised: write and commit it without asking.
 3. Waves, review, final checkpoint (below).
-4. Checkpointed: the run ends after the slice's approval; the next slice starts in a fresh `/deliver`.
-5. Unattended: go on with the next slice; a slice whose final checkpoint is written counts as done for dependencies.
+4. Supervised: the run ends after the slice's approval; the next slice starts in a fresh `/deliver`.
+5. Unsupervised: go on with the next slice; a slice whose final checkpoint is written counts as done for dependencies.
 
 ## Waves
 - Ready: `TODO` tasks whose dependencies are `DONE`.
@@ -68,13 +75,13 @@ description: Build approved specs end to end - tasks implemented by parallel age
 - End by saying what approval does, never offering to start the next slice; then wait:
   - one-off spec, or a roadmap's last slice: "Approve and I'll merge into `<default>`, push and clean up. Or tell me what to change."
   - other roadmap slices: "Approve and I'll mark it done; the milestone is merged into `<default>` once every slice is approved. Or tell me what to change."
-- Unattended: give the summaries when the run is over, one slice at a time, in order.
+- Unsupervised: give the summaries when the run is over, one slice at a time, in order.
 
 ## On approval
 1. Status `DONE` (roadmap row or spec header); commit on the branch.
 2. Roadmap slice with slices left to approve: no merge.
-   - Checkpointed: stop. End with "Slice done. Next: `<next>`. Run `/clear`, then `/deliver`."
-   - Unattended: give the next slice's summary.
+   - Supervised: stop. End with "Slice done. Next: `<next>`. Run `/clear`, then `/deliver`."
+   - Unsupervised: give the next slice's summary.
 3. One-off spec, or the roadmap's last slice (every other slice `DONE`, `SKIPPED` or `DROPPED`):
    1. `git checkout <default>` and `git merge --no-ff <branch>`.
    2. If there's a remote: push the default branch. Never force; if rejected, stop and tell the user.
@@ -87,8 +94,8 @@ description: Build approved specs end to end - tasks implemented by parallel age
 
 ## Blocked slice
 - Status: `BUILDING · needs you: <what's wrong> ([log](...))`.
-- Checkpointed: stop and tell the user.
-- Unattended: follow the roadmap's `## Autonomy`: skip to the next slice that doesn't depend on it, or stop.
+- Supervised: stop and tell the user.
+- Unsupervised: follow the roadmap's Autonomy rule "Blocked slice".
 
 ## Log
 - `LOG.md` in the spec folder, from `templates/log.md`: the trail of the run.
