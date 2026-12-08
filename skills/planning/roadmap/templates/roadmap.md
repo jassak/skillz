@@ -24,7 +24,7 @@ This table is the only place a slice's status is stored. -->
 <!-- Per slice: what its interview must settle. -->
 
 ## Autonomy
-<!-- Only for an unsupervised run; delete otherwise.
+<!-- Used only by an unsupervised run; delete it when planning supervised; kept if the mode switches to supervised later.
 One bullet per rule with the chosen answer. Options, default first:
 - Glossary names: choose new names | existing terms only; a needed new term blocks the slice.
 - Dependencies: small ones only | any | none; a needed one blocks the slice. Small: a widely used package with at most ~5 dependencies of its own, no native build step, not a framework; dev-only tools (test, lint, type helpers) also count as small.
