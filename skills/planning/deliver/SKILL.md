@@ -14,13 +14,21 @@ description: Build approved specs end to end - tasks implemented by parallel age
 
 ## Switching mode
 - A mode said when invoking that differs from the `Mode:` line: rewrite the line, log the switch, dated, in the roadmap's decisions log; commit.
-- To unsupervised with slices at `IDEA` or no `## Autonomy`: first run, for those slices, the up-front interview and the Autonomy rules as in `roadmap`'s "Planning an unsupervised run", approved via plan mode.
+- To unsupervised: plan what's missing first (below).
+
+## Planning what's missing (unsupervised)
+- Needed when a slice in scope is at `IDEA`, or `## Autonomy` is missing or lacks the four rules of `roadmap`'s "Autonomy rules" (an old free-form section counts as missing).
+- Slices at `IDEA`: run `interview` with target "several slices" for those slices only; their specs from the `spec` template, "Files by layer" and "Tasks" reading "Planned at build time".
+- Rules missing: ask them as in `roadmap`'s "Autonomy rules"; no slice at `IDEA`: ask only the rules.
+- Approval via plan mode, as in `roadmap`: the new specs and the `## Autonomy` section.
+- On approval: write only the new spec files (split the plan file as `roadmap` does); set those rows to `SPEC` with their links; fill in `## Autonomy` in the existing roadmap; commit.
+- No offer to start: the run continues.
 
 ## Before starting
-- `.claude/settings.json` must have `"worktree": {"baseRef": "head"}`; if missing, ask to add it.
+- `.claude/settings.json` must have `"worktree": {"baseRef": "head"}`; if missing, ask to add it, then commit it.
 - The working tree must be clean.
 - Unsupervised:
-  - a slice at `IDEA` or no `## Autonomy`: run the up-front interview first, as when switching;
+  - plan what's missing first (above);
   - every spec in scope is approved;
   - the rest of the pre-flight checks, as in `roadmap`'s "Pre-flight (unsupervised)";
   - wait for a go, unless the user just said yes to starting at roadmap approval.
