@@ -25,7 +25,7 @@ description: Turn an idea into a milestone roadmap of small slices, each sized f
 - Recommend supervised when early slices fix things later slices build on and are costly to change: stored data or formats, interfaces between slices, user-visible names, architecture choices.
 - Recommend unsupervised when slices are mostly independent.
 - The number of slices doesn't matter.
-- The question's description says why you recommend it.
+- The recommended option's description says why.
 - Write the answer as the roadmap's `Mode:` line.
 
 ## Planning an unsupervised run
@@ -44,8 +44,8 @@ Fixed; the same four every time, default first:
 4. **Blocked slice:** skip to the next slice that doesn't depend on it *(default)* | stop the run.
 
 ## Pre-flight (unsupervised)
-- `.claude/settings.json` has `"worktree": {"baseRef": "head"}`; if missing, offer to add it.
-- The working tree is clean.
+- `.claude/settings.json` has `"worktree": {"baseRef": "head"}`; if missing, offer to add it, and commit it.
+- Then the working tree is clean.
 - Warn that permission prompts stall the run unless the session is in auto mode or the needed commands are allowed.
 
 ## Approval via plan mode
