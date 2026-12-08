@@ -101,3 +101,4 @@ description: Build approved specs end to end - tasks implemented by parallel age
 - Reads agents' reports, not their diffs.
 - Starts each slice from the files (roadmap, spec, log), not from memory.
 - Status lives in one place: the roadmap row (slice), the spec header (one-off), the task table (task).
+- Commits that stage only `tickets/` and `GLOSSARY.md`: `git commit --no-verify`, so the project's hooks (tests, checks) don't run. Any other commit runs them.

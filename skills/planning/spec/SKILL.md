@@ -45,3 +45,4 @@ description: Write one spec - a roadmap slice or a one-off small feature or fix 
 - Folder: `tickets/specs/<stamp>--<milestone>--<slice>/` for a slice, `tickets/specs/<stamp>--<slice>/` for a one-off.
 - `<stamp>`: local `YYYYMMDD-HHMM` at creation.
 - Re-read `SPEC.md` before relying on it: the user may have edited it.
+- Commits that stage only `tickets/` and `GLOSSARY.md`: `git commit --no-verify`, so the project's hooks (tests, checks) don't run. Any other commit runs them.

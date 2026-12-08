@@ -49,3 +49,4 @@ description: Turn an idea into a milestone roadmap of small slices, each sized f
 - `<stamp>`: local `YYYYMMDD-HHMM` at creation, so files sort in order.
 - `<milestone>`: short kebab-case name.
 - Domain terms go to the glossary (`ubiquitous-language`), not the roadmap.
+- Commits that stage only `tickets/` and `GLOSSARY.md`: `git commit --no-verify`, so the project's hooks (tests, checks) don't run. Any other commit runs them.
