@@ -27,7 +27,7 @@ description: Write one spec - a roadmap slice or a one-off small feature or fix 
 - Decisions as Q&A; *(assumed)* where Claude decided.
 - Files by layer: each affected file and what goes in it: types, signatures, behavior, rules.
 - Acceptance criteria: observable and checkable; each one gets a test or a check.
-- Planning ahead for an unattended run: "Files by layer" and "Tasks" may read "Planned at build time".
+- Planning ahead for an unsupervised run: "Files by layer" and "Tasks" may read "Planned at build time".
 
 ## Tasks
 - Task = one agent, one commit; it lists every file it touches.
