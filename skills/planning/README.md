@@ -115,7 +115,8 @@ Several capabilities that build on each other ("recipe photos": add, view, crop)
 - Each slice is handed to its own `spec-coordinator` agent, which runs the
   implementers and the reviewer. The main session only reads short summaries
   and checks the files, so its context stays small over a long run. You see
-  the same summaries at the end.
+  the same summaries at the end. In unsupervised runs, fresh agents fix the
+  review findings.
 - Remarks on a slice go to its spec-coordinator. If it can't be resumed, a fresh
   spec-coordinator picks up from the files with your remarks.
 - Decisions Claude took on its own are marked *(assumed)*; the summary points

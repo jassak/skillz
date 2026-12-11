@@ -61,7 +61,7 @@ discuss ──► roadmap ──► spec ──► deliver ──► final check
 - `spec`: one slice, or a one-off small idea, with tasks.
 - `deliver`: builds one spec, several, or a whole roadmap, supervised or
   unsupervised. `implementer` agents build tasks in parallel, a `reviewer`
-  reviews, the same implementers fix. A narrow second review runs only after
+  reviews, the same implementers fix (supervised; in unsupervised runs, fresh ones). A narrow second review runs only after
   a major finding. In unsupervised runs each slice is handed to a
   `spec-coordinator` agent, which runs the implementers and the reviewer; the
   main session reads only summaries.
