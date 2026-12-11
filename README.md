@@ -56,12 +56,15 @@ discuss ──► roadmap ──► spec ──► deliver ──► final check
 - `discuss`: you lead and ask; Claude researches, proposes and pushes back.
 - `interview`: Claude asks until every decision is settled, at any level. It
   skips cheap decisions with an obvious default; those are marked *(assumed)*.
-- `roadmap`: a milestone split into slices.
+- `roadmap`: a milestone split into slices. Once the slices are settled, it
+  asks the mode: supervised or unsupervised.
 - `spec`: one slice, or a one-off small idea, with tasks.
-- `deliver`: builds one spec, several, or a whole roadmap, checkpointed or
-  unattended. `implementer` agents build tasks in parallel, a `reviewer`
-  reviews, the same implementers fix. A narrow second review runs only after
-  a major finding.
+- `deliver`: builds one spec, several, or a whole roadmap, supervised or
+  unsupervised. `implementer` agents build tasks in parallel, a `reviewer`
+  reviews, the same implementers fix (supervised; in unsupervised runs, fresh ones). A narrow second review runs only after
+  a major finding. In unsupervised runs each slice is handed to a
+  `spec-coordinator` agent, which runs the implementers and the reviewer; the
+  main session reads only summaries.
 
 For when to use which, with examples, see the
 [use cases](skills/planning/README.md).

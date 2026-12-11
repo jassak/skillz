@@ -1,5 +1,7 @@
 # Roadmap: <milestone>
 
+Mode: <supervised | unsupervised>
+
 ## Goal
 <!-- One paragraph: what the milestone gives the user, and why. -->
 
@@ -22,10 +24,16 @@ This table is the only place a slice's status is stored. -->
 <!-- Per slice: what its interview must settle. -->
 
 ## Autonomy
-<!-- Only for an unattended run; delete otherwise.
-- Claude may decide: ...
-- Stop and wait for the user when: ...
-- On a blocked slice: skip to the next slice that doesn't depend on it | stop the run. -->
+<!-- Used only by an unsupervised run; delete it when planning supervised; kept if the mode switches to supervised later.
+One bullet per rule with the chosen answer. Options, default first:
+- Glossary names: choose new names | existing terms only; a needed new term blocks the slice.
+- Dependencies: small ones only | any | none; a needed one blocks the slice. Small: a widely used package with at most ~5 dependencies of its own, no native build step, not a framework; dev-only tools (test, lint, type helpers) also count as small.
+- Data: scratch copies only, never touch real data | fixtures only, no copies of real data | may read real data, never write it.
+- Blocked slice: skip to the next slice that doesn't depend on it | stop the run. -->
+- Glossary names: <answer>
+- Dependencies: <answer>
+- Data: <answer>
+- Blocked slice: <answer>
 
 ## Decisions log
 <!-- YYYY-MM-DD: the decision, and why. -->
