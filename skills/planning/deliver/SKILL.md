@@ -26,6 +26,7 @@ description: Build approved specs end to end - tasks implemented by parallel age
 
 ## Before starting
 - `.claude/settings.json` must have `"worktree": {"baseRef": "head"}`; if missing, ask to add it, then commit it.
+- `.claude/worktrees/` is in the project's `.gitignore`; if missing, add it and commit it first.
 - The working tree must be clean.
 - Unsupervised:
   - plan what's missing first (above);
@@ -76,10 +77,10 @@ description: Build approved specs end to end - tasks implemented by parallel age
 - Final checkpoint: write it and set the status; the hand-back summary below replaces the chat summary and the wait.
 - Blocked: set the status as in Blocked slice, then hand back. Never start another slice.
 - **Waiting**:
-  - never hand back while an agent you started hasn't reported;
-  - while waiting, keep a background timer of about 4 minutes running (`sleep 240` in the background); when it fires and agents are still out, start another;
-  - an agent still silent after about an hour of timers: mark its task `FAILED — no report`, stop the timer, and go on as on a failure (Waves);
-  - stop any running timer before handing back.
+  - every agent you start runs in the foreground, since ending your turn is handing back: one message per wave, its `Agent` calls in parallel; never `run_in_background`, never `SendMessage`;
+  - so nothing you started is still running when you hand back;
+  - fix rounds and the round-2 re-check use fresh foreground agents: a fresh implementer gets its task plus its findings, with `isolation: worktree`; a fresh reviewer gets the slice and only the majors to re-check;
+  - worktrees are still kept until the slice is approved; agent ids aren't needed.
 - Hand-back summary, at most ~10 lines:
   - outcome: checkpoint written, or blocked and why;
   - end commit;
@@ -87,7 +88,7 @@ description: Build approved specs end to end - tasks implemented by parallel age
   - review: majors and minors, fixed, won't fix;
   - anything that needs a look;
   - a link to `LOG.md`.
-- Resumed with remarks: run them as a fix round with your own implementers (as in Review, fresh ones if they can't be continued); update the checkpoint; hand back a new summary.
+- Resumed with remarks: run them as a fix round with fresh foreground implementers (Waiting); update the checkpoint; hand back a new summary.
 - Resumed with a file mismatch: fix what's named, then hand back.
 
 ## Waves
