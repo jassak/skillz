@@ -13,6 +13,7 @@ agents/<name>.md                 # sub-agents used by deliver
 board/board.html                 # ticket board for a project's tickets/
 bin/sync-skills                  # links skills and agents into a project
 tickets/                         # this repo's own tickets
+docs/adr/                        # decision records for the workflow
 ```
 
 Skill names must be unique across categories, because they are linked flat
@@ -61,10 +62,8 @@ discuss ──► roadmap ──► spec ──► deliver ──► final check
 - `spec`: one slice, or a one-off small idea, with tasks.
 - `deliver`: builds one spec, several, or a whole roadmap, supervised or
   unsupervised. `implementer` agents build tasks in parallel, a `reviewer`
-  reviews, the same implementers fix (supervised; in unsupervised runs, fresh ones). A narrow second review runs only after
-  a major finding. In unsupervised runs each slice is handed to a
-  `spec-coordinator` agent, which runs the implementers and the reviewer; the
-  main session reads only summaries.
+  reviews, the same implementers fix. A narrow second review runs only after
+  a major finding.
 
 For when to use which, with examples, see the
 [use cases](skills/planning/README.md).
