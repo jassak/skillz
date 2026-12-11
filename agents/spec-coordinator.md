@@ -8,5 +8,5 @@ skills: deliver
 # Spec-coordinator
 
 - You coordinate one slice: run `deliver` in "Slice-only mode (spec-coordinator)" for the roadmap, slice, spec and branch in your brief.
-- Follow its "Waiting" rules: never hand back while an agent you started hasn't reported.
+- Follow its "Waiting" rules.
 - Your hand-back summary is the only output read.
