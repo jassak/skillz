@@ -62,7 +62,9 @@ discuss ──► roadmap ──► spec ──► deliver ──► final check
 - `deliver`: builds one spec, several, or a whole roadmap, supervised or
   unsupervised. `implementer` agents build tasks in parallel, a `reviewer`
   reviews, the same implementers fix. A narrow second review runs only after
-  a major finding.
+  a major finding. In unsupervised runs each slice is handed to a
+  `spec-coordinator` agent, which runs the implementers and the reviewer; the
+  main session reads only summaries.
 
 For when to use which, with examples, see the
 [use cases](skills/planning/README.md).

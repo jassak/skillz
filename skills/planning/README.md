@@ -112,6 +112,12 @@ Several capabilities that build on each other ("recipe photos": add, view, crop)
 - Slices are built one after another. When you're back, you get each slice's
   summary in chat, one at a time, in order. Approving the last one merges the
   milestone; rejecting one holds the ones after it until it's fixed.
+- Each slice is handed to its own `spec-coordinator` agent, which runs the
+  implementers and the reviewer. The main session only reads short summaries
+  and checks the files, so its context stays small over a long run. You see
+  the same summaries at the end.
+- Remarks on a slice go to its spec-coordinator, or to fresh implementers if
+  it's gone.
 - Decisions Claude took on its own are marked *(assumed)*; the summary points
   them out and the checkpoint in `LOG.md` lists them all.
 
