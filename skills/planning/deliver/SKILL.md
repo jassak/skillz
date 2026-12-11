@@ -26,7 +26,6 @@ description: Build approved specs end to end - tasks implemented by parallel age
 
 ## Before starting
 - `.claude/settings.json` must have `"worktree": {"baseRef": "head"}`; if missing, ask to add it, then commit it.
-- `.claude/worktrees/` is in the project's `.gitignore`; if missing, add it and commit it first.
 - The working tree must be clean.
 - Unsupervised:
   - plan what's missing first (above);
