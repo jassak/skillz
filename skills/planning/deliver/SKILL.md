@@ -10,7 +10,7 @@ description: Build approved specs end to end - tasks implemented by parallel age
 - Mode: what the user said when invoking, else the roadmap's `Mode:` line. One-off specs are always supervised.
 - Roadmap with no `Mode:` line: ask once, as in `roadmap`'s "Mode question"; write the line under the title; commit.
 - **Supervised**: the user approves each slice's final checkpoint before the next slice starts; a slice's spec is written when it starts.
-- **Unsupervised**: slices are built one after another without the user, under the roadmap's Autonomy rules; approvals wait until they're back.
+- **Unsupervised**: slices are built one after another without the user, under the roadmap's Autonomy rules; approvals wait until they're back; each slice runs in its own `spec-coordinator` (Nested run, below).
 
 ## Switching mode
 - A mode said when invoking that differs from the `Mode:` line: rewrite the line, log the switch, dated, in the roadmap's decisions log; commit.
@@ -48,7 +48,45 @@ description: Build approved specs end to end - tasks implemented by parallel age
    - Unsupervised: write and commit it without asking.
 3. Waves, review, final checkpoint (below).
 4. Supervised: the run ends after the slice's approval; the next slice starts in a fresh `/deliver`.
-5. Unsupervised: go on with the next slice; a slice whose final checkpoint is written counts as done for dependencies.
+5. Unsupervised: the roadmap coordinator runs the slices as in Nested run; a slice whose final checkpoint is written counts as done for dependencies.
+
+## Nested run (unsupervised)
+- For the roadmap coordinator (the main session), after "Before starting".
+- Per slice, in order, one at a time: start one `spec-coordinator` agent, without worktree isolation.
+- Brief: the roadmap path, the slice number, the spec path and the branch. Nothing else.
+- Keep its agent id until the slice is approved.
+- Read only its summary and the file check; never agents' transcripts or diffs.
+- File check after each hand-back:
+  - the branch is checked out and the working tree is clean;
+  - the roadmap row reads `BUILDING · needs you: approve final checkpoint (...)`, or a blocked status;
+  - checkpoint written: `LOG.md` has `## Final checkpoint`, its end commit is on the branch, and every task is `DONE`;
+  - blocked: the blocking task is `FAILED` or the reason is in the row.
+- Mismatch:
+  1. resume the spec-coordinator once with `SendMessage`, naming what's off;
+  2. still off: start a fresh `spec-coordinator` with the brief plus "pick up from the files; fix: <what's off>";
+  3. still off: mark the slice blocked with what's off, as in Blocked slice.
+  - Log each mismatch and recovery in the slice's `LOG.md`.
+- Then the next slice, or the Autonomy rule "Blocked slice".
+- When the run is over: the summaries as in Final checkpoint, taken from each slice's `## Final checkpoint` in `LOG.md`.
+
+## Slice-only mode (spec-coordinator)
+- Per slice steps 1–3, for the slice in the brief only; "Before starting" is the roadmap coordinator's job.
+- Unsupervised throughout: no plan mode, no questions to the user; the Autonomy rules decide.
+- Final checkpoint: write it and set the status; the hand-back summary below replaces the chat summary and the wait.
+- Blocked: set the status as in Blocked slice, then hand back. Never start another slice.
+- **Waiting**:
+  - never hand back while an agent you started hasn't reported;
+  - while waiting, keep a background timer of about 4 minutes running (`sleep 240` in the background); when it fires and agents are still out, start another;
+  - stop any running timer before handing back.
+- Hand-back summary, at most ~10 lines:
+  - outcome: checkpoint written, or blocked and why;
+  - end commit;
+  - tasks: done and failed;
+  - review: majors and minors, fixed, won't fix;
+  - anything that needs a look;
+  - a link to `LOG.md`.
+- Resumed with remarks: run them as a fix round with your own implementers (as in Review, fresh ones if they can't be continued); update the checkpoint; hand back a new summary.
+- Resumed with a file mismatch: fix what's named, then hand back.
 
 ## Waves
 - Ready: `TODO` tasks whose dependencies are `DONE`.
@@ -98,6 +136,7 @@ description: Build approved specs end to end - tasks implemented by parallel age
 
 ## On remarks or rejection
 - Fixes go to the owning implementers, as in the fix round; then update the checkpoint in `LOG.md` and give a new summary in chat.
+- Nested run: resume the slice's spec-coordinator with the remarks and show its new summary. If it can't be resumed (new session, error), the coordinator briefs fresh implementers as in the fix round.
 - Slices are approved in order: a rejected slice holds every slice after it.
 
 ## Blocked slice
@@ -113,6 +152,7 @@ description: Build approved specs end to end - tasks implemented by parallel age
 
 ## Coordinator
 - Plans, briefs, merges and tracks status; never writes production code.
+- In a nested run the main session is the roadmap coordinator, and each spec-coordinator is its slice's coordinator.
 - Reads agents' reports, not their diffs.
 - Starts each slice from the files (roadmap, spec, log), not from memory.
 - Status lives in one place: the roadmap row (slice), the spec header (one-off), the task table (task).
