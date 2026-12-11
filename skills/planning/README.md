@@ -116,8 +116,8 @@ Several capabilities that build on each other ("recipe photos": add, view, crop)
   implementers and the reviewer. The main session only reads short summaries
   and checks the files, so its context stays small over a long run. You see
   the same summaries at the end.
-- Remarks on a slice go to its spec-coordinator, or to fresh implementers if
-  it's gone.
+- Remarks on a slice go to its spec-coordinator. If it can't be resumed, a fresh
+  spec-coordinator picks up from the files with your remarks.
 - Decisions Claude took on its own are marked *(assumed)*; the summary points
   them out and the checkpoint in `LOG.md` lists them all.
 
