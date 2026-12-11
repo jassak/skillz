@@ -51,16 +51,16 @@ description: Build approved specs end to end - tasks implemented by parallel age
 5. Unsupervised: the roadmap coordinator runs the slices as in Nested run; a slice whose final checkpoint is written counts as done for dependencies.
 
 ## Nested run (unsupervised)
-- For the roadmap coordinator (the main session), after "Before starting".
+- For the roadmap coordinator (the main session), after "Before starting" and "Branch".
 - Per slice, in order, one at a time: start one `spec-coordinator` agent, without worktree isolation.
 - Brief: the roadmap path, the slice number, the spec path and the branch. Nothing else.
 - Keep its agent id until the slice is approved.
-- Read only its summary and the file check; never agents' transcripts or diffs.
-- File check after each hand-back:
+- Read only its summary, the file check and the slice's `## Final checkpoint`; never agents' transcripts or diffs.
+- File check after every hand-back (first run, mismatch fix, remarks):
   - the branch is checked out and the working tree is clean;
   - the roadmap row reads `BUILDING · needs you: approve final checkpoint (...)`, or a blocked status;
   - checkpoint written: `LOG.md` has `## Final checkpoint`, its end commit is on the branch, and every task is `DONE`;
-  - blocked: the blocking task is `FAILED` or the reason is in the row.
+  - blocked: the row reads `BUILDING · needs you: <reason>`, and `LOG.md` records the cause (a `FAILED` task, or majors left after review round 2).
 - Mismatch:
   1. resume the spec-coordinator once with `SendMessage`, naming what's off;
   2. still off: start a fresh `spec-coordinator` with the brief plus "pick up from the files; fix: <what's off>";
@@ -72,11 +72,13 @@ description: Build approved specs end to end - tasks implemented by parallel age
 ## Slice-only mode (spec-coordinator)
 - Per slice steps 1–3, for the slice in the brief only; "Before starting" is the roadmap coordinator's job.
 - Unsupervised throughout: no plan mode, no questions to the user; the Autonomy rules decide.
+- Fresh pick-up (the brief says "pick up from the files"): keep the existing start and status; reset `DOING` tasks to `TODO`; continue from the first step not yet logged in `LOG.md` (waves, review round, checkpoint).
 - Final checkpoint: write it and set the status; the hand-back summary below replaces the chat summary and the wait.
 - Blocked: set the status as in Blocked slice, then hand back. Never start another slice.
 - **Waiting**:
   - never hand back while an agent you started hasn't reported;
   - while waiting, keep a background timer of about 4 minutes running (`sleep 240` in the background); when it fires and agents are still out, start another;
+  - an agent still silent after about an hour of timers: mark its task `FAILED — no report`, stop the timer, and go on as on a failure (Waves);
   - stop any running timer before handing back.
 - Hand-back summary, at most ~10 lines:
   - outcome: checkpoint written, or blocked and why;
@@ -108,7 +110,7 @@ description: Build approved specs end to end - tasks implemented by parallel age
    - Merge each finished worktree into the branch, as after a wave.
    - Each finding gets fixed, or answered "won't fix, because ..."; log either.
 3. Round 1 had a major finding: continue the same `reviewer` and have it check only those majors.
-   - Majors left: escalate; the slice is blocked.
+   - Majors left: the slice is blocked (Blocked slice).
 4. No second fix round.
 
 ## Final checkpoint
@@ -136,7 +138,7 @@ description: Build approved specs end to end - tasks implemented by parallel age
 
 ## On remarks or rejection
 - Fixes go to the owning implementers, as in the fix round; then update the checkpoint in `LOG.md` and give a new summary in chat.
-- Nested run: resume the slice's spec-coordinator with the remarks and show its new summary. If it can't be resumed (new session, error), the coordinator briefs fresh implementers as in the fix round.
+- Nested run: resume the slice's spec-coordinator with the remarks and show its new summary. If it can't be resumed (new session, error), start a fresh `spec-coordinator` with the brief plus the remarks (pick up from the files).
 - Slices are approved in order: a rejected slice holds every slice after it.
 
 ## Blocked slice
